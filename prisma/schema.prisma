@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  clerkId        String    @unique
+  email          String    @unique
+  name           String?
+  trialUsed      Boolean   @default(false)
+  isSubscribed   Boolean   @default(false)
+  subscribedAt   DateTime?
+  razorpaySubId  String?
+  createdAt      DateTime  @default(now())
+  sessions       Session[]
+}
+
+model Session {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  company       String
+  role          String
+  jdText        String        @db.Text
+  resumeText    String        @db.Text
+  gapAnalysis   Json?
+  totalScore    Float?
+  status        SessionStatus @default(IN_PROGRESS)
+  createdAt     DateTime      @default(now())
+  completedAt   DateTime?
+  questions     Question[]
+}
+
+model Question {
+  id           String         @id @default(cuid())
+  sessionId    String
+  session      Session        @relation(fields: [sessionId], references: [id])
+  questionText String         @db.Text
+  topic        String
+  difficulty   Difficulty     @default(MEDIUM)
+  source       QuestionSource
+  orderIndex   Int
+  answer       Answer?
+  createdAt    DateTime       @default(now())
+}
+
+model Answer {
+  id               String   @id @default(cuid())
+  questionId       String   @unique
+  question         Question @relation(fields: [questionId], references: [id])
+  answerText       String   @db.Text
+  transcript       String?  @db.Text
+  fillerWordCount  Int      @default(0)
+  fillerWordsFound String[]
+  score            Int
+  clarityNote      String   @db.Text
+  accuracyNote     String   @db.Text
+  missingPoints    String[]
+  idealHint        String   @db.Text
+  createdAt        DateTime @default(now())
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionSource {
+  JD_GAP
+  RESUME_BASED
+  COMPANY_STYLE
+  GENERAL
+}
