@@ -3,11 +3,12 @@ import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "PrepWise — AI Mock Interviews",
-  description: "AI-powered mock interview platform tailored to your resume and job description.",
+  description:
+    "AI-powered mock interview platform tailored to your resume and job description.",
 };
 
 export default function RootLayout({
@@ -18,7 +19,7 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en">
-        <body className={inter.className}>{children}</body>
+        <body className={inter.variable}>{children}</body>
       </html>
     </ClerkProvider>
   );
